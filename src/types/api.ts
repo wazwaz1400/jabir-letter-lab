@@ -81,6 +81,8 @@ export interface AnalysisRecord {
   tags?: string[];
   summary?: string;
   hypothesisTags?: string[];
+  note?: string;
+  links?: string[];
 }
 
 export interface CipherWorkspaceRow {
@@ -118,4 +120,80 @@ export interface Cluster {
     wetDry: number;
     distance: number;
   };
+}
+
+export interface ResearchProtocolStep {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  view: 'single' | 'cipher' | 'compare' | 'history';
+}
+
+export interface ResearchProtocol {
+  id: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  steps: ResearchProtocolStep[];
+}
+
+export interface ProtocolProgress {
+  protocolId: string;
+  currentStepIndex: number;
+  completedSteps: string[];
+  startedAt: string;
+  lastActiveAt: string;
+}
+
+export interface ResearchSession {
+  id: string;
+  name: string;
+  content: string;
+  lastModified: string;
+  purpose?: string;
+  author?: string;
+  context?: string;
+  recordIds?: string[];
+}
+
+export interface DerivedMetrics {
+  balanceIndex: number;
+  polarityIndex: number;
+  elementVector: {
+    Fire: number;
+    Water: number;
+    Air: number;
+    Earth: number;
+  };
+}
+
+export interface WorkspaceBackup {
+  version: string;
+  exportedAt: string;
+  sessions: ResearchSession[];
+  history: AnalysisRecord[];
+  hypothesisTags: HypothesisTag[];
+  preferences: {
+    theme?: string;
+    [key: string]: any;
+  };
+}
+
+export interface ImportResult {
+  success: boolean;
+  sessionsImported: number;
+  recordsImported: number;
+  tagsImported: number;
+  errors: string[];
+}
+
+export interface UserAction {
+  id: string;
+  timestamp: string;
+  type: 'analysis' | 'session_create' | 'session_edit' | 'import' | 'export' | 'protocol_start' | 'protocol_complete';
+  description: string;
+  metadata?: any;
 }
