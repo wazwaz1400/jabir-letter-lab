@@ -197,3 +197,97 @@ export interface UserAction {
   description: string;
   metadata?: any;
 }
+
+export interface ResearchQueryFilter {
+  namePattern?: string;
+  systemId?: string;
+  dominantElement?: string;
+  distanceRange?: [number, number];
+  hotColdRange?: [number, number];
+  wetDryRange?: [number, number];
+  balanceIndexRange?: [number, number];
+  tags?: string[];
+  createdAfter?: string;
+  createdBefore?: string;
+}
+
+export interface ResearchQuestion {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  filters: ResearchQueryFilter;
+  createdAt: string;
+  lastRun?: string;
+  resultCount?: number;
+}
+
+export interface ConceptNode {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  category: 'element' | 'quality' | 'system' | 'concept' | 'custom';
+  descriptionEn?: string;
+  descriptionAr?: string;
+  relatedNodeIds: string[];
+  relatedSubstances: string[];
+  relatedTags: string[];
+  metadata?: Record<string, any>;
+}
+
+export interface KnowledgeMap {
+  id: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn?: string;
+  descriptionAr?: string;
+  nodes: ConceptNode[];
+  createdAt: string;
+  lastModified: string;
+}
+
+export interface LearningObjective {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  category: 'basics' | 'elements' | 'qualities' | 'systems' | 'analysis' | 'advanced';
+  descriptionEn: string;
+  descriptionAr: string;
+  requiredActions: {
+    type: 'analysis_count' | 'system_used' | 'element_explored' | 'comparison_done' | 'protocol_completed';
+    target: number | string;
+    current?: number | boolean;
+  }[];
+  completed: boolean;
+  completedAt?: string;
+}
+
+export interface LearningProgress {
+  objectiveId: string;
+  progress: number;
+  completed: boolean;
+  completedAt?: string;
+  milestones: {
+    description: string;
+    achievedAt: string;
+  }[];
+}
+
+export interface TeachingModule {
+  id: string;
+  titleEn: string;
+  titleAr: string;
+  category: 'tutorial' | 'concept' | 'exercise' | 'reference';
+  contentEn: string;
+  contentAr: string;
+  exercises?: {
+    id: string;
+    promptEn: string;
+    promptAr: string;
+    expectedAction: string;
+    validationFn?: string;
+  }[];
+  prerequisites?: string[];
+  nextModules?: string[];
+}

@@ -11,6 +11,7 @@ import { OnboardingTour } from '@/components/OnboardingTour';
 import { CipherWorkspace } from '@/components/CipherWorkspace';
 import { LetterInspector } from '@/components/LetterInspector';
 import { UIModeToggle } from '@/components/UIModeToggle';
+import { ResearchWorkstationTab } from '@/components/ResearchWorkstationTab';
 import { useLetterSystems } from '@/hooks/useLetterSystems';
 import { useAnalysisHistory } from '@/hooks/useAnalysisHistory';
 import { useToast } from '@/hooks/useToast';
@@ -36,14 +37,15 @@ import {
   Sun,
   Moon,
   Compass,
-  Grid3x3
+  Grid3x3,
+  Microscope
 } from 'lucide-react';
 import { parseAnalysisParams, setAnalysisParams, validateAnalysisParams } from '@/lib/urlParams';
 import { hasSeenOnboarding } from '@/lib/onboarding';
 import type { LetterBalanceResponse } from '@/types/api';
 import { analyzeSubstance } from '@/api/jabirClient';
 
-type TabId = 'single' | 'compare' | 'history';
+type TabId = 'single' | 'compare' | 'history' | 'workstation';
 type SingleAnalysisView = 'single-form' | 'cipher-workspace';
 
 function AppContent() {
@@ -373,6 +375,20 @@ function AppContent() {
                     </span>
                   )}
                 </button>
+                <button
+                  role="tab"
+                  aria-selected={activeTab === 'workstation'}
+                  aria-controls="workstation-panel"
+                  onClick={() => setActiveTab('workstation')}
+                  className={`flex items-center gap-2 px-4 py-3 border-b-2 transition-colors ${
+                    activeTab === 'workstation'
+                      ? 'border-primary text-primary font-semibold'
+                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  <Microscope className="h-4 w-4" />
+                  <span>Research Workstation</span>
+                </button>
               </div>
 
               <div role="tabpanel" id="single-panel" hidden={activeTab !== 'single'}>
@@ -456,6 +472,15 @@ function AppContent() {
                     onClearHistory={clearHistory}
                     onExportSuccess={(msg: string) => showToast(msg, 'success')}
                     onExportError={(msg: string) => showToast(msg, 'error')}
+                  />
+                )}
+              </div>
+
+              <div role="tabpanel" id="workstation-panel" hidden={activeTab !== 'workstation'}>
+                {activeTab === 'workstation' && (
+                  <ResearchWorkstationTab
+                    records={records}
+                    letterSystems={systems}
                   />
                 )}
               </div>
