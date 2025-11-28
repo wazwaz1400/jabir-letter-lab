@@ -1,19 +1,20 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getLetterSystems, JabirAPIError } from '@/api/jabirClient';
+import type { LetterSystem } from '@/types/api';
 
 interface UseLetterSystemsResult {
-  systems: string[];
+  systems: LetterSystem[];
   isLoading: boolean;
   error: string | null;
-  refetch: () => Promise<void>;
+  reload: () => Promise<void>;
 }
 
 export function useLetterSystems(): UseLetterSystemsResult {
-  const [systems, setSystems] = useState<string[]>([]);
+  const [systems, setSystems] = useState<LetterSystem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchSystems = async () => {
+  const fetchSystems = useCallback(async () => {
     setIsLoading(true);
     setError(null);
     
@@ -30,16 +31,16 @@ export function useLetterSystems(): UseLetterSystemsResult {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchSystems();
-  }, []);
+  }, [fetchSystems]);
 
   return {
     systems,
     isLoading,
     error,
-    refetch: fetchSystems,
+    reload: fetchSystems,
   };
 }

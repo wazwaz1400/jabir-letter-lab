@@ -9,7 +9,7 @@ import { AlertCircle, FlaskConical, RefreshCw } from 'lucide-react';
 import type { LetterBalanceResponse } from '@/types/api';
 
 function App() {
-  const { systems, isLoading, error, refetch } = useLetterSystems();
+  const { systems, isLoading, error, reload } = useLetterSystems();
   const [analysisResult, setAnalysisResult] = useState<LetterBalanceResponse | null>(null);
 
   const handleResultsReceived = (result: LetterBalanceResponse) => {
@@ -22,16 +22,19 @@ function App() {
         <header className="mb-8 text-center">
           <div className="flex items-center justify-center gap-3 mb-2">
             <FlaskConical className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold font-arabic" dir="rtl">
+            <h1 className="text-3xl font-bold font-arabic" dir="rtl" lang="ar">
               مختبر ميزان الحروف – عقل جابر
             </h1>
           </div>
-          <p className="text-base text-muted-foreground mt-2">
+          <p className="text-base text-muted-foreground mt-2" lang="en">
             Jabir Letter Lab - Alchemical Letter Balance Analysis
+          </p>
+          <p className="text-sm text-muted-foreground mt-1" lang="en">
+            Traditional alchemical analysis based on a computational reconstruction of Jabirian letter balance theory.
           </p>
         </header>
 
-        <div className="space-y-6">
+        <main className="space-y-6">
           {isLoading && (
             <div className="space-y-4">
               <Skeleton className="h-12 w-full" />
@@ -40,16 +43,18 @@ function App() {
           )}
 
           {error && !isLoading && (
-            <Alert variant="destructive">
+            <Alert variant="destructive" role="alert">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Error Loading Letter Systems</AlertTitle>
-              <AlertDescription className="flex items-center justify-between">
-                <span>{error}</span>
+              <AlertTitle lang="en">Error Loading Letter Systems</AlertTitle>
+              <AlertDescription className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+                <span lang="en">{error}</span>
+                <span dir="rtl" lang="ar" className="text-sm">تعذّر الاتصال بالخادم</span>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => refetch()}
-                  className="ml-4"
+                  onClick={() => reload()}
+                  className="ml-auto"
+                  aria-label="Retry loading letter systems"
                 >
                   <RefreshCw className="h-3 w-3 mr-1" />
                   Retry
@@ -59,10 +64,10 @@ function App() {
           )}
 
           {!isLoading && !error && systems.length === 0 && (
-            <Alert>
+            <Alert role="alert">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>No Letter Systems Available</AlertTitle>
-              <AlertDescription>
+              <AlertTitle lang="en">No Letter Systems Available</AlertTitle>
+              <AlertDescription lang="en">
                 No letter systems could be loaded from the API. Please check that the server is
                 running and try again.
               </AlertDescription>
@@ -79,10 +84,11 @@ function App() {
           {analysisResult && (
             <ResultsPanel result={analysisResult} />
           )}
-        </div>
+        </main>
 
-        <footer className="mt-12 text-center text-sm text-muted-foreground">
+        <footer className="mt-12 text-center text-sm text-muted-foreground" lang="en">
           <p>Traditional alchemical analysis based on Jabirian letter balance theory</p>
+          <p className="mt-1 text-xs">This is an analytical reconstruction of historical theory for research purposes only.</p>
         </footer>
       </div>
     </div>

@@ -1,3 +1,9 @@
+export interface LetterSystem {
+  id: string;
+  name: string;
+  description: string;
+}
+
 export interface NatureQuality {
   value: number;
   description: string;
@@ -14,6 +20,13 @@ export interface BalanceAssessment {
   distance_from_ideal: number;
 }
 
+export interface LetterAnalysisItem {
+  letter: string;
+  value: number;
+  element: string;
+  nature: string;
+}
+
 export interface LetterBalanceResponse {
   substance_name: string;
   system: string;
@@ -23,11 +36,7 @@ export interface LetterBalanceResponse {
   nature: Nature;
   element_distribution: Record<string, number>;
   balance_assessment: BalanceAssessment;
-  letter_analysis: unknown[];
-}
-
-export interface LetterSystemsResponse {
-  systems: string[];
+  letter_analysis: LetterAnalysisItem[];
 }
 
 export interface HealthResponse {
@@ -39,3 +48,9 @@ export interface AnalysisRequest {
   name: string;
   system: string;
 }
+
+export interface ErrorDetail {
+  detail: string;
+}
+
+export type ElementName = 'Fire' | 'Air' | 'Water' | 'Earth' | string;

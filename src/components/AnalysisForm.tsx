@@ -1,37 +1,50 @@
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, AlertCircle } from 'lucide-react';
-import { analyzeLetterBalance, JabirAPIError } from '@/api/jabirClient';
-import type { LetterBalanceResponse } from '@/types/api';
+import { Loader2, AlertCircle, Info } from 'lucide-react';
+import { analyzeSubstance, JabirAPIError } from '@/api/jabirClient';
+import type { LetterBalanceResponse, LetterSystem } from '@/types/api';
 
 interface AnalysisFormProps {
-  letterSystems: string[];
+  letterSystems: LetterSystem[];
   onResultsReceived: (result: LetterBalanceResponse) => void;
 }
+
+const ARABIC_REGEX = /[\u0600-\u06FF]/;
 
 export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormProps) {
   const [substanceName, setSubstanceName] = useState('');
   const [selectedSystem, setSelectedSystem] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    setWarning(null);
     setIsSubmitting(true);
 
+    const trimmedName = substanceName.trim();
+
+    if (!trimmedName) {
+      setError('Substance name cannot be empty');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!ARABIC_REGEX.test(trimmedName)) {
+      setWarning('Note: The input contains no Arabic letters. Results may not be meaningful.');
+    }
+
     try {
-      const result = await analyzeLetterBalance({
-        name: substanceName,
-        system: selectedSystem,
-      });
-      
+      const result = await analyzeSubstance(trimmedName, selectedSystem);
       onResultsReceived(result);
+      setError(null);
     } catch (err) {
       if (err instanceof JabirAPIError) {
         setError(err.message);
@@ -48,21 +61,22 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Substance Analysis</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-xl" lang="en">Substance Analysis</CardTitle>
+        <CardDescription lang="en">
           Enter an Arabic substance name and select a letter system to analyze its alchemical balance.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="substance-name">
+            <Label htmlFor="substance-name" lang="en">
               Substance Name <span className="text-muted-foreground">(Arabic)</span>
             </Label>
             <Input
               id="substance-name"
               type="text"
               dir="rtl"
+              lang="ar"
               value={substanceName}
               onChange={(e) => setSubstanceName(e.target.value)}
               placeholder="أدخل اسم المادة"
@@ -70,11 +84,12 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
               disabled={isSubmitting}
               className="font-arabic text-base"
               aria-label="Arabic substance name input"
+              autoComplete="off"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="letter-system">Letter System</Label>
+            <Label htmlFor="letter-system" lang="en">Letter System</Label>
             <Select
               value={selectedSystem}
               onValueChange={setSelectedSystem}
@@ -86,18 +101,30 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
               </SelectTrigger>
               <SelectContent>
                 {letterSystems.map((system) => (
-                  <SelectItem key={system} value={system}>
-                    {system}
+                  <SelectItem key={system.id} value={system.id}>
+                    {system.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {selectedSystem && (
+              <p className="text-xs text-muted-foreground" lang="en">
+                {letterSystems.find(s => s.id === selectedSystem)?.description}
+              </p>
+            )}
           </div>
 
+          {warning && (
+            <Alert className="animate-in slide-in-from-top-1 duration-200">
+              <Info className="h-4 w-4" />
+              <AlertDescription lang="en">{warning}</AlertDescription>
+            </Alert>
+          )}
+
           {error && (
-            <Alert variant="destructive" className="animate-in slide-in-from-top-1 duration-200">
+            <Alert variant="destructive" className="animate-in slide-in-from-top-1 duration-200" role="alert">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription lang="en">{error}</AlertDescription>
             </Alert>
           )}
 
@@ -106,14 +133,15 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
             className="w-full"
             disabled={!isFormValid || isSubmitting}
             size="lg"
+            aria-label="Analyze substance balance"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Analyzing...
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+                <span lang="en">Analyzing...</span>
               </>
             ) : (
-              'Analyze Balance'
+              <span lang="en">Analyze Balance</span>
             )}
           </Button>
         </form>
