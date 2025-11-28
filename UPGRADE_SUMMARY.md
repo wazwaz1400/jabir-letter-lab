@@ -4,6 +4,65 @@
 
 This upgrade transforms the Jabir Letter Lab into a **professional, highly interactive decoding workstation** that supports both learning and deep research use cases. Building on the previous decoding workbench foundation, this release adds dual interface modes, intelligent input validation, confidence scoring, automatic insight discovery, global statistics, advanced filtering, custom protocols, and performance optimizations for large-scale analysis.
 
+## **NEW: Intelligent Assistant Layer**
+
+**Release Date:** Current  
+**Documentation:** See `INTELLIGENT_ASSISTANT_OVERVIEW.md` for comprehensive details
+
+This major upgrade adds a rule-based intelligent assistant layer that transforms Jabir Letter Lab into a publication-grade research and teaching platform. All features are deterministic, transparent, and frontend-only.
+
+### Key Features Added:
+
+1. **Hypothesis Engine** (`src/lib/hypothesisEngine.ts`)
+   - Automatic pattern detection and hypothesis generation
+   - Four hypothesis types: letter-element bias, name length vs. distance, element mix vs. balance, system differences
+   - Structured evaluation with support/neutral/contradicted verdicts
+   - Transparent, rule-based reasoning with configurable thresholds
+
+2. **Smart Query Language** (`src/lib/queryLanguage.ts`)
+   - Compact, deterministic syntax for advanced filtering
+   - Fields: dominant, element, distance, system, letter, tag, name
+   - Operators: =, <, >, <=, >=, ~ (contains)
+   - Example: `dominant:fire distance<3 tag:experiment-1`
+
+3. **Interactive Quiz System** (`src/lib/quizEngine.ts`)
+   - Generate quizzes from analysis history or datasets
+   - Two question types: element identification, balance classification
+   - Automatic weakness/strength analysis
+   - Immediate explanations after each answer
+
+4. **Multi-Layer Explanations** (extend `src/lib/explanationEngine.ts`)
+   - Three levels: Brief, Standard, Technical
+   - Adapts to user expertise
+   - Domain-aware Jabirian terminology
+   - Clearly marked as interpretative
+
+5. **Research Stories** (`src/lib/researchStories.ts`)
+   - Narrative summaries of research sessions
+   - Timeline of key events
+   - Auto-generated key findings
+   - Export to Markdown for lab reports
+
+6. **Command Palette** (planned)
+   - Keyboard-first navigation (Ctrl+K)
+   - Fuzzy search over commands
+   - Power-user friendly
+
+7. **Sensitivity Analysis** (extend `src/lib/sensitivityEngine.ts`)
+   - Robustness checks via perturbations
+   - Sensitivity index (0–1)
+   - Confidence visualization
+
+### Implementation Status:
+- ✅ Core engines: hypothesis, query, quiz, research stories
+- ✅ Type definitions and hooks
+- ✅ Comprehensive documentation
+- ⏳ UI components (to be integrated)
+- ⏳ Command palette
+- ⏳ Enhanced explanations
+
+---
+
 ## Latest Release: Professional Workstation Features
 
 ### 1. Dual Interface: Learning Mode vs Research Mode
