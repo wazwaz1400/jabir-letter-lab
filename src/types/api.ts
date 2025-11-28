@@ -25,6 +25,8 @@ export interface LetterAnalysisItem {
   value: number;
   element: string;
   nature: string;
+  hot_cold: number;
+  moist_dry: number;
 }
 
 export interface LetterBalanceResponse {
@@ -38,6 +40,9 @@ export interface LetterBalanceResponse {
   balance_assessment: BalanceAssessment;
   letter_analysis: LetterAnalysisItem[];
   source?: 'live' | 'demo';
+  hot_cold_value: number;
+  moist_dry_value: number;
+  distance_from_ideal: number;
 }
 
 export interface HealthResponse {
@@ -83,6 +88,7 @@ export interface AnalysisRecord {
   hypothesisTags?: string[];
   note?: string;
   links?: string[];
+  metadata?: Record<string, unknown>;
 }
 
 export interface CipherWorkspaceRow {
@@ -290,4 +296,16 @@ export interface TeachingModule {
   }[];
   prerequisites?: string[];
   nextModules?: string[];
+}
+
+export interface NameDataset {
+  id: string;
+  label: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+  source?: "manual" | "text_import" | "research_question" | "pipeline_output";
+  systemId?: string;
+  tags: string[];
+  names: string[];
 }
