@@ -10,11 +10,13 @@ import { GlossaryDrawer } from '@/components/GlossaryDrawer';
 import { OnboardingTour } from '@/components/OnboardingTour';
 import { CipherWorkspace } from '@/components/CipherWorkspace';
 import { LetterInspector } from '@/components/LetterInspector';
+import { UIModeToggle } from '@/components/UIModeToggle';
 import { useLetterSystems } from '@/hooks/useLetterSystems';
 import { useAnalysisHistory } from '@/hooks/useAnalysisHistory';
 import { useToast } from '@/hooks/useToast';
 import { useKeyboardShortcuts, KEYBOARD_SHORTCUTS_HELP } from '@/hooks/useKeyboardShortcuts';
 import { useTheme } from '@/hooks/useTheme';
+import { useUIMode } from '@/hooks/useUIMode';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,6 +51,7 @@ function AppContent() {
   const { records, addRecord, updateNotes, updateTags, clearHistory } = useAnalysisHistory();
   const { toasts, showToast, removeToast } = useToast();
   const { isDark, toggleTheme } = useTheme();
+  const { mode, isLearning, isResearch } = useUIMode();
   const [activeTab, setActiveTab] = useState<TabId>('single');
   const [singleAnalysisView, setSingleAnalysisView] = useState<SingleAnalysisView>('single-form');
   const [analysisResult, setAnalysisResult] = useState<LetterBalanceResponse | null>(null);
@@ -146,6 +149,7 @@ function AppContent() {
               مختبر ميزان الحروف – عقل جابر
             </h1>
             <div className="flex gap-1 ml-2">
+              <UIModeToggle />
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
