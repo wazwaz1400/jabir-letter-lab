@@ -1,4 +1,4 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,12 @@ interface AnalysisFormProps {
 
 const ARABIC_REGEX = /[\u0600-\u06FF]/;
 
+const EXAMPLE_SUBSTANCES = [
+  { name: 'ذهب', label: 'Gold' },
+  { name: 'زئبق', label: 'Mercury' },
+  { name: 'كبريت', label: 'Sulfur' },
+];
+
 export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormProps) {
   const [substanceName, setSubstanceName] = useState('');
   const [selectedSystem, setSelectedSystem] = useState('');
@@ -23,8 +29,9 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
   const [error, setError] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: FormEvent<HTMLFormElement>) => {
+    if (e) e.preventDefault();
+    
     setError(null);
     setWarning(null);
     setIsSubmitting(true);
@@ -33,6 +40,12 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
 
     if (!trimmedName) {
       setError('Substance name cannot be empty');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!selectedSystem) {
+      setError('Please select a letter system');
       setIsSubmitting(false);
       return;
     }
@@ -56,6 +69,35 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
     }
   };
 
+  const handleExampleClick = async (exampleName: string) => {
+    setSubstanceName(exampleName);
+    if (selectedSystem) {
+      setError(null);
+      setWarning(null);
+      setIsSubmitting(true);
+
+      try {
+        const result = await analyzeSubstance(exampleName, selectedSystem);
+        onResultsReceived(result);
+        setError(null);
+      } catch (err) {
+        if (err instanceof JabirAPIError) {
+          setError(err.message);
+        } else {
+          setError('An unexpected error occurred. Please try again.');
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !isSubmitting) {
+      handleSubmit();
+    }
+  };
+
   const isFormValid = substanceName.trim() !== '' && selectedSystem !== '';
 
   return (
@@ -70,22 +112,45 @@ export function AnalysisForm({ letterSystems, onResultsReceived }: AnalysisFormP
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <Label htmlFor="substance-name" lang="en">
-              Substance Name <span className="text-muted-foreground">(Arabic)</span>
+              Substance Name <span className="text-muted-foreground font-arabic" dir="rtl" lang="ar">(اسم المادة)</span>
             </Label>
-            <Input
-              id="substance-name"
-              type="text"
-              dir="rtl"
-              lang="ar"
-              value={substanceName}
-              onChange={(e) => setSubstanceName(e.target.value)}
-              placeholder="أدخل اسم المادة"
-              required
-              disabled={isSubmitting}
-              className="font-arabic text-base"
-              aria-label="Arabic substance name input"
-              autoComplete="off"
-            />
+            <div dir="rtl" lang="ar">
+              <Input
+                id="substance-name"
+                type="text"
+                value={substanceName}
+                onChange={(e) => setSubstanceName(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="أدخل اسم المادة"
+                required
+                disabled={isSubmitting}
+                className="font-arabic text-base"
+                aria-label="Arabic substance name input"
+                autoComplete="off"
+              />
+            </div>
+            <p className="text-xs text-muted-foreground" lang="en">
+              Enter the Arabic name of the substance you wish to analyze
+            </p>
+            
+            <div className="flex flex-wrap gap-2 mt-2">
+              <span className="text-xs text-muted-foreground self-center" lang="en">Quick examples:</span>
+              {EXAMPLE_SUBSTANCES.map((example) => (
+                <Button
+                  key={example.name}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleExampleClick(example.name)}
+                  disabled={isSubmitting || !selectedSystem}
+                  className="font-arabic text-sm h-8"
+                  dir="rtl"
+                  lang="ar"
+                >
+                  {example.name}
+                </Button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-2">

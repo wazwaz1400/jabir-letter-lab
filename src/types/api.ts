@@ -37,6 +37,7 @@ export interface LetterBalanceResponse {
   element_distribution: Record<string, number>;
   balance_assessment: BalanceAssessment;
   letter_analysis: LetterAnalysisItem[];
+  source?: 'live' | 'demo';
 }
 
 export interface HealthResponse {
@@ -54,3 +55,10 @@ export interface ErrorDetail {
 }
 
 export type ElementName = 'Fire' | 'Air' | 'Water' | 'Earth' | string;
+
+export type ErrorType = 'NETWORK_ERROR' | 'TIMEOUT_ERROR' | 'HTTP_ERROR' | 'UNKNOWN_ERROR';
+
+export interface LetterSystemsWithSource {
+  systems: LetterSystem[];
+  source: 'live' | 'demo';
+}

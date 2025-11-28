@@ -16,7 +16,7 @@ function mockFetch(response: unknown, status: number = 200, ok: boolean = true) 
 
 function mockFetchError() {
   (global.fetch as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
-    new TypeError('Network request failed')
+    new TypeError('Failed to fetch')
   );
 }
 
@@ -63,6 +63,22 @@ describe('jabirClient', () => {
       await expect(checkHealth()).rejects.toThrow(JabirAPIError);
       await expect(checkHealth()).rejects.toThrow('503');
     });
+
+    it('should set errorType to HTTP_ERROR on HTTP error', async () => {
+      const mockResponse = { detail: 'Service unavailable' };
+      mockFetch(mockResponse, 503, false);
+
+      try {
+        await checkHealth();
+        expect.fail('Should have thrown error');
+      } catch (error) {
+        expect(error).toBeInstanceOf(JabirAPIError);
+        if (error instanceof JabirAPIError) {
+          expect(error.errorType).toBe('HTTP_ERROR');
+          expect(error.status).toBe(503);
+        }
+      }
+    });
   });
 
   describe('getLetterSystems', () => {
@@ -90,14 +106,29 @@ describe('jabirClient', () => {
       expect(result[0]).toHaveProperty('description');
     });
 
-    it('should throw JabirAPIError on network error', async () => {
+    it('should return demo data on network error', async () => {
       mockFetchError();
 
-      await expect(getLetterSystems()).rejects.toThrow(JabirAPIError);
-      await expect(getLetterSystems()).rejects.toThrow(/Unable to connect/);
+      const result = await getLetterSystems();
+
+      expect(result).toBeDefined();
+      expect(Array.isArray(result)).toBe(true);
+      expect(result.length).toBeGreaterThan(0);
+      expect(result[0]).toHaveProperty('id');
+      expect(result[0]).toHaveProperty('name');
     });
 
-    it('should throw JabirAPIError on 404', async () => {
+    it('should return demo data on timeout error', async () => {
+      mockFetchTimeout();
+
+      const result = await getLetterSystems();
+
+      expect(result).toBeDefined();
+      expect(Array.isArray(result)).toBe(true);
+      expect(result.length).toBeGreaterThan(0);
+    });
+
+    it('should throw JabirAPIError on 404 (not network error)', async () => {
       const mockResponse = { detail: 'Endpoint not found' };
       mockFetch(mockResponse, 404, false);
 
@@ -107,7 +138,7 @@ describe('jabirClient', () => {
   });
 
   describe('analyzeSubstance', () => {
-    it('should return analysis result on success', async () => {
+    it('should return analysis result on success with source: live', async () => {
       const mockResponse: LetterBalanceResponse = {
         substance_name: 'ذهب',
         system: 'abjad',
@@ -141,9 +172,9 @@ describe('jabirClient', () => {
 
       const result = await analyzeSubstance('ذهب', 'abjad');
 
-      expect(result).toEqual(mockResponse);
       expect(result.substance_name).toBe('ذهب');
       expect(result.dominant_element).toBe('Fire');
+      expect(result.source).toBe('live');
       expect(global.fetch).toHaveBeenCalledWith(
         expect.stringContaining('/api/letter-balance'),
         expect.objectContaining({
@@ -153,7 +184,27 @@ describe('jabirClient', () => {
       );
     });
 
-    it('should throw JabirAPIError on validation error', async () => {
+    it('should return demo data on network error with source: demo', async () => {
+      mockFetchError();
+
+      const result = await analyzeSubstance('ذهب', 'abjad');
+
+      expect(result).toBeDefined();
+      expect(result.source).toBe('demo');
+      expect(result.substance_name).toBeDefined();
+      expect(result.dominant_element).toBeDefined();
+    });
+
+    it('should return demo data on timeout error', async () => {
+      mockFetchTimeout();
+
+      const result = await analyzeSubstance('ذهب', 'abjad');
+
+      expect(result).toBeDefined();
+      expect(result.source).toBe('demo');
+    });
+
+    it('should throw JabirAPIError on validation error (not network)', async () => {
       const mockResponse = { detail: 'Invalid substance name' };
       mockFetch(mockResponse, 400, false);
 
@@ -161,37 +212,38 @@ describe('jabirClient', () => {
       await expect(analyzeSubstance('', 'abjad')).rejects.toThrow('400');
     });
 
-    it('should throw JabirAPIError on server error', async () => {
+    it('should throw JabirAPIError on server error (not network)', async () => {
       const mockResponse = { detail: 'Internal server error' };
       mockFetch(mockResponse, 500, false);
 
       await expect(analyzeSubstance('ذهب', 'abjad')).rejects.toThrow(JabirAPIError);
       await expect(analyzeSubstance('ذهب', 'abjad')).rejects.toThrow('500');
     });
-
-    it('should throw JabirAPIError on network timeout', async () => {
-      mockFetchTimeout();
-
-      await expect(analyzeSubstance('ذهب', 'abjad')).rejects.toThrow(JabirAPIError);
-      await expect(analyzeSubstance('ذهب', 'abjad')).rejects.toThrow(/timeout/);
-    });
   });
 
   describe('JabirAPIError', () => {
-    it('should create error with message and status', () => {
-      const error = new JabirAPIError('Test error', 404, 'Not Found');
+    it('should create error with message and errorType', () => {
+      const error = new JabirAPIError('Test error', 'NETWORK_ERROR', 404, 'Not Found');
 
       expect(error).toBeInstanceOf(Error);
       expect(error.name).toBe('JabirAPIError');
       expect(error.message).toBe('Test error');
+      expect(error.errorType).toBe('NETWORK_ERROR');
       expect(error.status).toBe(404);
       expect(error.statusText).toBe('Not Found');
     });
 
     it('should create error with detail', () => {
-      const error = new JabirAPIError('Test error', 400, 'Bad Request', 'Invalid input');
+      const error = new JabirAPIError('Test error', 'HTTP_ERROR', 400, 'Bad Request', 'Invalid input');
 
       expect(error.detail).toBe('Invalid input');
+      expect(error.errorType).toBe('HTTP_ERROR');
+    });
+
+    it('should default to UNKNOWN_ERROR if errorType not provided', () => {
+      const error = new JabirAPIError('Test error');
+
+      expect(error.errorType).toBe('UNKNOWN_ERROR');
     });
   });
 });
