@@ -1,9 +1,10 @@
 import { useState, useRef } from 'react';
+import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { AnalysisForm } from '@/components/AnalysisForm';
 import { ResultsPanel } from '@/components/ResultsPanel';
 import { StatusBadge } from '@/components/StatusBadge';
 import { ComparePanel } from '@/components/ComparePanel';
-import { HistoryPanel } from '@/components/HistoryPanel';
+import { HistoryPanelEnhanced } from '@/components/HistoryPanelEnhanced';
 import { Toast } from '@/components/Toast';
 import { GlossaryDrawer } from '@/components/GlossaryDrawer';
 import { useLetterSystems } from '@/hooks/useLetterSystems';
@@ -25,11 +26,12 @@ import {
   BookOpen,
   Keyboard
 } from 'lucide-react';
+import { UI_TEXT } from '@/lib/i18nText';
 import type { LetterBalanceResponse } from '@/types/api';
 
 type TabId = 'single' | 'compare' | 'history';
 
-function App() {
+function AppContent() {
   const { systems, isLoading, isDemo, error, reload } = useLetterSystems();
   const { records, addRecord, updateNotes, updateTags, clearHistory } = useAnalysisHistory();
   const { toasts, showToast, removeToast } = useToast();
@@ -319,13 +321,14 @@ function App() {
 
               <div role="tabpanel" id="history-panel" hidden={activeTab !== 'history'}>
                 {activeTab === 'history' && (
-                  <HistoryPanel
+                  <HistoryPanelEnhanced
                     records={records}
+                    letterSystems={systems}
                     onUpdateNotes={updateNotes}
                     onUpdateTags={updateTags}
                     onClearHistory={clearHistory}
-                    onExportSuccess={(msg) => showToast(msg, 'success')}
-                    onExportError={(msg) => showToast(msg, 'error')}
+                    onExportSuccess={(msg: string) => showToast(msg, 'success')}
+                    onExportError={(msg: string) => showToast(msg, 'error')}
                   />
                 )}
               </div>
@@ -344,4 +347,10 @@ function App() {
   );
 }
 
-export default App;
+export default function App() {
+  return (
+    <AppErrorBoundary>
+      <AppContent />
+    </AppErrorBoundary>
+  );
+}
