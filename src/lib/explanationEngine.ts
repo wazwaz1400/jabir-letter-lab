@@ -162,3 +162,84 @@ export function getQuadrantName(hotCold: number, wetDry: number): { en: string; 
     return { en: 'Cold & Dry (Earth)', ar: 'بارد ويابس (التراب)' };
   }
 }
+
+export interface ExplanationFragment {
+  id: string;
+  label: string;
+  value: string;
+  detailEn: string;
+  detailAr: string;
+}
+
+function getHotColdDetail(value: number): { en: string; ar: string } {
+  const range = findQualitativeRange(value, HOT_COLD_RANGES);
+  return {
+    en: `The hot/cold value of ${value.toFixed(2)} falls within the range where ${range.labelEn} is observed. According to Jabirian theory, values between ${range.min === -Infinity ? '-∞' : range.min} and ${range.max === Infinity ? '+∞' : range.max} indicate ${range.degreeEn || 'balance'}. This is derived from the sum of hot and cold qualities assigned to each letter in the substance's Arabic name.`,
+    ar: `قيمة الحار/البارد ${value.toFixed(2)} تقع ضمن النطاق الذي يُلاحظ فيه ${range.labelAr}. وفقًا للنظرية الجابرية، تشير القيم بين ${range.min === -Infinity ? '-∞' : range.min} و ${range.max === Infinity ? '+∞' : range.max} إلى ${range.degreeAr || 'التوازن'}. يُشتق هذا من مجموع الصفات الحارة والباردة المخصصة لكل حرف في الاسم العربي للمادة.`
+  };
+}
+
+function getWetDryDetail(value: number): { en: string; ar: string } {
+  const range = findQualitativeRange(value, WET_DRY_RANGES);
+  return {
+    en: `The moist/dry value of ${value.toFixed(2)} falls within the range where ${range.labelEn} is observed. According to Jabirian theory, values between ${range.min === -Infinity ? '-∞' : range.min} and ${range.max === Infinity ? '+∞' : range.max} indicate ${range.degreeEn || 'balance'}. This reflects the combined moisture and dryness qualities of the letters.`,
+    ar: `قيمة الرطب/اليابس ${value.toFixed(2)} تقع ضمن النطاق الذي يُلاحظ فيه ${range.labelAr}. وفقًا للنظرية الجابرية، تشير القيم بين ${range.min === -Infinity ? '-∞' : range.min} و ${range.max === Infinity ? '+∞' : range.max} إلى ${range.degreeAr || 'التوازن'}. يعكس هذا الصفات الرطبة واليابسة المجتمعة للحروف.`
+  };
+}
+
+function getDistanceDetail(distance: number): { en: string; ar: string } {
+  return {
+    en: `The distance from ideal balance (${distance.toFixed(2)}) is calculated using the Euclidean distance formula: √(hot_cold² + wet_dry²). A value of 0 represents perfect balance, while higher values indicate stronger elemental imbalance. This geometric interpretation treats the hot/cold and moist/dry axes as perpendicular dimensions of a substance's nature.`,
+    ar: `البعد عن التوازن المثالي (${distance.toFixed(2)}) يُحسب باستخدام صيغة المسافة الإقليدية: √(حار_بارد² + رطب_يابس²). تمثل القيمة 0 التوازن المثالي، بينما تشير القيم الأعلى إلى اختلال عنصري أقوى. يعامل هذا التفسير الهندسي المحورين الحار/البارد والرطب/اليابس كأبعاد متعامدة لطبيعة المادة.`
+  };
+}
+
+function getDominantElementDetail(element: string, distribution: Record<string, number>): { en: string; ar: string } {
+  const elementDesc = getDominantElementDescription(element);
+  const count = distribution[element] || 0;
+  const total = Object.values(distribution).reduce((sum, val) => sum + val, 0);
+  const percentage = total > 0 ? ((count / total) * 100).toFixed(1) : '0';
+  
+  return {
+    en: `${elementDesc.en} is the dominant element, appearing ${count} times out of ${total} total elemental assignments (${percentage}%). Each letter in the Arabic alphabet is assigned to one of the four classical elements based on its numeric value and position in traditional systems. The dominant element influences the overall temperament and qualities of the substance.`,
+    ar: `${elementDesc.ar} هو العنصر الغالب، ويظهر ${count} مرة من أصل ${total} تخصيصًا عنصريًا (${percentage}٪). يُخصص كل حرف في الأبجدية العربية لأحد العناصر الأربعة الكلاسيكية بناءً على قيمته الرقمية وموقعه في الأنظمة التقليدية. يؤثر العنصر الغالب على المزاج العام وصفات المادة.`
+  };
+}
+
+export function getExplanationFragments(result: LetterBalanceResponse): ExplanationFragment[] {
+  const hotColdDetail = getHotColdDetail(result.nature.hot_cold.value);
+  const wetDryDetail = getWetDryDetail(result.nature.wet_dry.value);
+  const distanceDetail = getDistanceDetail(result.balance_assessment.distance_from_ideal);
+  const elementDetail = getDominantElementDetail(result.dominant_element, result.element_distribution);
+  
+  return [
+    {
+      id: 'hot-cold',
+      label: 'Hot/Cold Quality',
+      value: result.nature.hot_cold.value.toFixed(2),
+      detailEn: hotColdDetail.en,
+      detailAr: hotColdDetail.ar,
+    },
+    {
+      id: 'wet-dry',
+      label: 'Moist/Dry Quality',
+      value: result.nature.wet_dry.value.toFixed(2),
+      detailEn: wetDryDetail.en,
+      detailAr: wetDryDetail.ar,
+    },
+    {
+      id: 'distance',
+      label: 'Distance from Ideal',
+      value: result.balance_assessment.distance_from_ideal.toFixed(2),
+      detailEn: distanceDetail.en,
+      detailAr: distanceDetail.ar,
+    },
+    {
+      id: 'element',
+      label: 'Dominant Element',
+      value: result.dominant_element,
+      detailEn: elementDetail.en,
+      detailAr: elementDetail.ar,
+    },
+  ];
+}

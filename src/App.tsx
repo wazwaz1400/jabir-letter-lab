@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { AnalysisForm } from '@/components/AnalysisForm';
 import { ResultsPanel } from '@/components/ResultsPanel';
@@ -11,9 +11,11 @@ import { useLetterSystems } from '@/hooks/useLetterSystems';
 import { useAnalysisHistory } from '@/hooks/useAnalysisHistory';
 import { useToast } from '@/hooks/useToast';
 import { useKeyboardShortcuts, KEYBOARD_SHORTCUTS_HELP } from '@/hooks/useKeyboardShortcuts';
+import { useTheme } from '@/hooks/useTheme';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { 
   AlertCircle, 
@@ -24,9 +26,11 @@ import {
   GitCompare,
   History as HistoryIcon,
   BookOpen,
-  Keyboard
+  Keyboard,
+  Sun,
+  Moon
 } from 'lucide-react';
-import { UI_TEXT } from '@/lib/i18nText';
+import { parseAnalysisParams, setAnalysisParams, validateAnalysisParams } from '@/lib/urlParams';
 import type { LetterBalanceResponse } from '@/types/api';
 
 type TabId = 'single' | 'compare' | 'history';
@@ -35,10 +39,28 @@ function AppContent() {
   const { systems, isLoading, isDemo, error, reload } = useLetterSystems();
   const { records, addRecord, updateNotes, updateTags, clearHistory } = useAnalysisHistory();
   const { toasts, showToast, removeToast } = useToast();
+  const { isDark, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabId>('single');
   const [analysisResult, setAnalysisResult] = useState<LetterBalanceResponse | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [initialParamsProcessed, setInitialParamsProcessed] = useState(false);
   const submitFormRef = useRef<(() => void) | null>(null);
+  
+  useEffect(() => {
+    if (!systems.length || initialParamsProcessed) return;
+    
+    const params = parseAnalysisParams();
+    if (params.name && params.system) {
+      const validSystemIds = systems.map(s => s.id);
+      const validation = validateAnalysisParams(params, validSystemIds);
+      
+      if (!validation.valid) {
+        showToast(validation.error || 'Invalid URL parameters', 'error');
+      }
+    }
+    
+    setInitialParamsProcessed(true);
+  }, [systems, initialParamsProcessed, showToast]);
 
   useKeyboardShortcuts({
     onTab1: () => setActiveTab('single'),
@@ -60,6 +82,11 @@ function AppContent() {
       systemId,
       result,
       source: result.source || 'live',
+    });
+
+    setAnalysisParams({
+      name: result.substance_name,
+      system: systemId,
     });
 
     showToast('Analysis completed', 'success');
@@ -88,6 +115,23 @@ function AppContent() {
               مختبر ميزان الحروف – عقل جابر
             </h1>
             <div className="flex gap-1 ml-2">
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={toggleTheme}
+                      aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+                    >
+                      {isDark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isDark ? 'Light mode' : 'Dark mode'}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
               <Button 
                 variant="ghost" 
                 size="icon" 

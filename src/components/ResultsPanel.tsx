@@ -6,7 +6,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Button } from '@/components/ui/button';
 import type { LetterBalanceResponse } from '@/types/api';
 import { CheckCircle2, AlertCircle, ChevronDown, ChevronUp, Flame, Wind, Droplet, Mountain } from 'lucide-react';
-import { buildNatureExplanation } from '@/lib/explanationEngine';
+import { buildNatureExplanation, getExplanationFragments } from '@/lib/explanationEngine';
+import { ExplanationDetailPopover } from '@/components/ExplanationDetailPopover';
 import { QuadrantChart } from '@/components/QuadrantChart';
 
 interface ResultsPanelProps {
