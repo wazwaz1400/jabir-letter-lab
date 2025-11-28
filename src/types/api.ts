@@ -72,4 +72,5 @@ export interface AnalysisRecord {
   source: 'live' | 'demo';
   notes?: string;
   tags?: string[];
+  summary?: string;
 }

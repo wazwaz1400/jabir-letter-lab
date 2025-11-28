@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
@@ -6,6 +6,8 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Button } from '@/components/ui/button';
 import type { LetterBalanceResponse } from '@/types/api';
 import { CheckCircle2, AlertCircle, ChevronDown, ChevronUp, Flame, Wind, Droplet, Mountain } from 'lucide-react';
+import { buildNatureExplanation } from '@/lib/explanationEngine';
+import { QuadrantChart } from '@/components/QuadrantChart';
 
 interface ResultsPanelProps {
   result: LetterBalanceResponse;
@@ -103,6 +105,7 @@ function AxisVisualizer({ value, negativeLabel, positiveLabel, min = -4, max = 4
 
 export function ResultsPanel({ result }: ResultsPanelProps) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   
   const statusIcon = result.balance_assessment.status.toLowerCase().includes('balanced')
     ? CheckCircle2
@@ -112,11 +115,26 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
   const maxElementCount = Math.max(...Object.values(result.element_distribution));
   const dominantElement = result.dominant_element;
 
+  const explanation = buildNatureExplanation(result);
+
+  useEffect(() => {
+    if (headingRef.current) {
+      headingRef.current.focus();
+    }
+  }, [result]);
+
   return (
     <Card className="animate-in fade-in duration-300">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-2xl" lang="en">Analysis Results</CardTitle>
+          <CardTitle 
+            ref={headingRef}
+            tabIndex={-1}
+            className="text-2xl outline-none" 
+            lang="en"
+          >
+            Analysis Results
+          </CardTitle>
           {result.source && (
             <Badge variant={result.source === 'demo' ? 'secondary' : 'default'}>
               {result.source === 'demo' ? 'Demo Data' : 'Live API'}
@@ -128,6 +146,28 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        <section>
+          <h3 className="text-base font-semibold mb-2" lang="en">Interpretation</h3>
+          <div className="bg-accent/10 border border-accent/30 rounded-lg p-4 space-y-3">
+            <div>
+              <p className="font-semibold text-foreground" lang="en">{explanation.titleEn}</p>
+              <p className="font-arabic text-base text-foreground mt-1" dir="rtl" lang="ar">{explanation.titleAr}</p>
+            </div>
+            <div className="space-y-2 text-sm text-muted-foreground">
+              {explanation.paragraphsEn.map((para, i) => (
+                <p key={i} lang="en">{para}</p>
+              ))}
+            </div>
+            <div className="space-y-2 text-sm text-muted-foreground font-arabic" dir="rtl">
+              {explanation.paragraphsAr.map((para, i) => (
+                <p key={i} lang="ar">{para}</p>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <Separator />
+
         <section>
           <h3 className="text-base font-semibold mb-3" lang="en">Overview</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -155,6 +195,15 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
           <p className="text-sm text-muted-foreground mb-4" lang="en">
             Traditional alchemical theory classifies substances along two axes, each ranging from −4 to +4 degrees.
           </p>
+          
+          <div className="mb-6">
+            <QuadrantChart 
+              hotCold={result.nature.hot_cold.value}
+              wetDry={result.nature.wet_dry.value}
+              label={result.substance_name}
+            />
+          </div>
+
           <div className="space-y-5">
             <div className="bg-card rounded-lg p-4 border">
               <div className="flex items-baseline justify-between mb-3">

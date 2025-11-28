@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { AnalysisForm } from '@/components/AnalysisForm';
 import { ResultsPanel } from '@/components/ResultsPanel';
 import { StatusBadge } from '@/components/StatusBadge';
 import { ComparePanel } from '@/components/ComparePanel';
 import { HistoryPanel } from '@/components/HistoryPanel';
 import { Toast } from '@/components/Toast';
+import { GlossaryDrawer } from '@/components/GlossaryDrawer';
 import { useLetterSystems } from '@/hooks/useLetterSystems';
 import { useAnalysisHistory } from '@/hooks/useAnalysisHistory';
 import { useToast } from '@/hooks/useToast';
+import { useKeyboardShortcuts, KEYBOARD_SHORTCUTS_HELP } from '@/hooks/useKeyboardShortcuts';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,7 +21,9 @@ import {
   HelpCircle,
   Beaker,
   GitCompare,
-  History as HistoryIcon
+  History as HistoryIcon,
+  BookOpen,
+  Keyboard
 } from 'lucide-react';
 import type { LetterBalanceResponse } from '@/types/api';
 
@@ -31,6 +35,19 @@ function App() {
   const { toasts, showToast, removeToast } = useToast();
   const [activeTab, setActiveTab] = useState<TabId>('single');
   const [analysisResult, setAnalysisResult] = useState<LetterBalanceResponse | null>(null);
+  const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const submitFormRef = useRef<(() => void) | null>(null);
+
+  useKeyboardShortcuts({
+    onTab1: () => setActiveTab('single'),
+    onTab2: () => setActiveTab('compare'),
+    onTab3: () => setActiveTab('history'),
+    onSubmit: () => {
+      if (activeTab === 'single' && submitFormRef.current) {
+        submitFormRef.current();
+      }
+    },
+  });
 
   const handleResultsReceived = (result: LetterBalanceResponse) => {
     setAnalysisResult(result);
@@ -68,18 +85,27 @@ function App() {
             <h1 className="text-3xl font-bold font-arabic" dir="rtl" lang="ar">
               مختبر ميزان الحروف – عقل جابر
             </h1>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="ml-2" aria-label="Help">
-                  <HelpCircle className="h-5 w-5" />
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Jabir Letter Lab – Research Console</DialogTitle>
-                  <DialogDescription>Guide to using the analysis tools</DialogDescription>
-                </DialogHeader>
-                <div className="space-y-4 text-sm">
+            <div className="flex gap-1 ml-2">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={() => setGlossaryOpen(true)}
+                aria-label="Open Glossary"
+              >
+                <BookOpen className="h-5 w-5" />
+              </Button>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label="Help">
+                    <HelpCircle className="h-5 w-5" />
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle>Jabir Letter Lab – Research Console</DialogTitle>
+                    <DialogDescription>Guide to using the analysis tools</DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 text-sm">
                   <section>
                     <h3 className="font-semibold mb-2">Single Analysis</h3>
                     <p className="text-muted-foreground mb-2">
@@ -119,6 +145,21 @@ function App() {
                     </ul>
                   </section>
 
+                  <section>
+                    <h3 className="font-semibold mb-2 flex items-center gap-2">
+                      <Keyboard className="h-4 w-4" />
+                      Keyboard Shortcuts
+                    </h3>
+                    <div className="space-y-1 text-muted-foreground">
+                      {KEYBOARD_SHORTCUTS_HELP.map((shortcut) => (
+                        <div key={shortcut.key} className="flex justify-between">
+                          <span className="font-mono text-xs bg-muted px-2 py-0.5 rounded">{shortcut.key}</span>
+                          <span className="text-xs">{shortcut.description}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
                   <section className="bg-muted/30 p-4 rounded">
                     <p className="text-xs text-muted-foreground italic">
                       <strong>Disclaimer:</strong> This tool is a computational reconstruction of medieval alchemical theory for research and educational purposes. Results should be interpreted as historical and analytical exercises, not as physical or medical fact.
@@ -127,6 +168,7 @@ function App() {
                 </div>
               </DialogContent>
             </Dialog>
+            </div>
           </div>
           <p className="text-base text-center text-muted-foreground mt-2" lang="en">
             Alchemical Letter Balance Analysis – Research Console
@@ -296,6 +338,8 @@ function App() {
           <p className="mt-1 text-xs">This is an analytical reconstruction of historical theory for research purposes only</p>
         </footer>
       </div>
+      
+      <GlossaryDrawer open={glossaryOpen} onOpenChange={setGlossaryOpen} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import type { AnalysisRecord, LetterBalanceResponse } from '@/types/api';
+import { summarizePosition } from '@/lib/explanationEngine';
 
 const STORAGE_KEY = 'jabir-analysis-history';
 const MAX_HISTORY_SIZE = 50;
@@ -53,6 +54,8 @@ export function useAnalysisHistory(): UseAnalysisHistoryResult {
   }, [records]);
 
   const addRecord = useCallback((input: AddRecordInput) => {
+    const summary = summarizePosition(input.result);
+    
     const newRecord: AnalysisRecord = {
       id: generateId(),
       timestamp: new Date().toISOString(),
@@ -60,6 +63,7 @@ export function useAnalysisHistory(): UseAnalysisHistoryResult {
       systemId: input.systemId,
       result: input.result,
       source: input.source,
+      summary,
     };
 
     setRecords(prev => [newRecord, ...prev]);
