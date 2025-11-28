@@ -63,6 +63,73 @@ This major upgrade adds a rule-based intelligent assistant layer that transforms
 
 ---
 
+## **NEWEST: Professional Research Suite**
+
+**Release Date:** Current  
+**Documentation:** See `PROFESSIONAL_RESEARCH_SUITE_OVERVIEW.md` and `PROFESSIONAL_RESEARCH_SUITE_IMPLEMENTATION.md` for comprehensive details
+
+This upgrade transforms Jabir Letter Lab into a publication-grade research suite with validation metrics, structured experiments, and professional analytics—suitable for academic papers and rigorous scientific evaluation.
+
+### Core Additions:
+
+1. **Validation & Metrics Layer** (`src/lib/validationEngine.ts`, `src/types/validation.ts`)
+   - Ground truth dataset support with expert-labeled element classifications
+   - Full validation metrics: accuracy, precision, recall, macro F1, confusion matrix
+   - Optional numeric error (MAE) for hot/cold and wet/dry predictions
+   - Export to JSON and publication-ready Markdown tables
+   - Validation run history with notes and timestamps
+
+2. **Experiment Designer 2.0** (`src/lib/experimentEngine.ts`)
+   - Structured, reproducible experiments comparing multiple systems and datasets
+   - Two experiment kinds: system comparison, dataset comparison
+   - Automatic execution with progress tracking
+   - Side-by-side results in publication-ready tables
+   - Derived metrics for non-ground-truth datasets (distance mean/std dev, balance ratio)
+   - CSV export for statistical software (R, Python, SPSS)
+   - Experiment configuration save/load for reproducibility
+
+3. **Global Analytics Dashboard** (`src/lib/globalAnalyticsEngine.ts`)
+   - Aggregate analysis across entire analysis history
+   - Element distribution charts (Fire/Water/Air/Earth frequencies)
+   - Distance histograms (0-1, 1-2, 2-4, 4+ balance quality buckets)
+   - Per-element statistical profiles (avg hot/cold, wet/dry, distance)
+   - Time series trends (average distance over time)
+   - Filters: system, date range, dataset
+   - Export summary reports
+
+### Extended Modules:
+
+- **datasets.ts**: Added `kind: "raw" | "groundTruth"` and `groundTruthData` field to NameDataset
+- **datasets.ts**: Helper functions `datasetToGroundTruth()`, `getGroundTruthDatasets()`
+- **api.ts**: Extended NameDataset type definition
+
+### Key Capabilities:
+
+- **Quantitative Validation**: Measure how well letter systems predict known element classifications
+- **Rigorous Comparison**: Compare multiple systems on identical datasets with statistical metrics
+- **Publication Export**: Generate Markdown tables and CSV files ready for academic papers
+- **Pattern Discovery**: Analyze hundreds of analyses to find corpus-wide trends
+- **Reproducibility**: Save experiment configurations and re-run as data evolves
+
+### Implementation Status:
+- ✅ Core engines: validation, experiment, global analytics
+- ✅ Type definitions for all validation and experiment structures
+- ✅ Storage layer (localStorage) for configs and results
+- ✅ Export functions (JSON, Markdown, CSV)
+- ✅ Comprehensive documentation
+- ⏳ UI components (ValidationPanel, ExperimentDesignerPanel, GlobalAnalyticsPanel)
+- ⏳ Command palette integration
+- ⏳ URL state encoding for shareable analysis links
+
+### Use Cases:
+
+- **Academic Research**: "Does the Abjad system accurately predict elemental nature for classical metals?" → Run validation, get F1 score, export confusion matrix for paper
+- **System Evaluation**: "Which letter system performs best on alchemical plant names?" → Run experiment with 3 systems, compare accuracy side-by-side
+- **Corpus Analysis**: "After 6 months of research, what patterns emerge?" → Open analytics, filter by time range, view element distribution and balance trends
+- **Reproducible Science**: Share experiment configuration JSON, others can replicate exact same analysis
+
+---
+
 ## Latest Release: Professional Workstation Features
 
 ### 1. Dual Interface: Learning Mode vs Research Mode

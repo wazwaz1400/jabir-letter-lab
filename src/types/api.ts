@@ -308,4 +308,11 @@ export interface NameDataset {
   systemId?: string;
   tags: string[];
   names: string[];
+  kind?: "raw" | "groundTruth";
+  groundTruthData?: Array<{
+    name: string;
+    dominantElement: "fire" | "water" | "air" | "earth";
+    expectedHotCold?: number;
+    expectedWetDry?: number;
+  }>;
 }

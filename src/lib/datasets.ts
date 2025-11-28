@@ -1,14 +1,5 @@
-export interface NameDataset {
-  id: string;
-  label: string;
-  description?: string;
-  createdAt: string;
-  updatedAt: string;
-  source?: "manual" | "text_import" | "research_question" | "pipeline_output";
-  systemId?: string;
-  tags: string[];
-  names: string[];
-}
+import type { NameDataset } from '@/types/api';
+import type { GroundTruthRecord } from '@/types/validation';
 
 export interface DatasetStats {
   totalNames: number;
@@ -134,3 +125,24 @@ export function searchDatasets(query: string): NameDataset[] {
     d.names.some(n => n.includes(query))
   );
 }
+
+export function datasetToGroundTruth(dataset: NameDataset): GroundTruthRecord[] {
+  if (dataset.kind !== "groundTruth" || !dataset.groundTruthData) {
+    return [];
+  }
+
+  return dataset.groundTruthData.map((item, idx) => ({
+    id: `${dataset.id}-gt-${idx}`,
+    name: item.name,
+    systemId: dataset.systemId || "balance_of_letters",
+    dominantElementLabel: item.dominantElement,
+    expectedHotCold: item.expectedHotCold,
+    expectedWetDry: item.expectedWetDry,
+    tags: dataset.tags,
+  }));
+}
+
+export function getGroundTruthDatasets(): NameDataset[] {
+  return getAllDatasets().filter(d => d.kind === "groundTruth");
+}
+
