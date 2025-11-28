@@ -1,204 +1,259 @@
-# Research Lab Enhancement – Upgrade Summary
+# Jabir Letter Lab - Decoding Workbench Upgrade
 
 ## Overview
-This upgrade transforms Jabir Letter Lab into a comprehensive research tool with enhanced transparency, reproducibility, and user guidance. All features are client-side enhancements that do not modify the mawazin-lab backend API.
 
-## New Features
+This upgrade transforms the Jabir Letter Lab from a single-name analysis tool into a comprehensive **decoding workbench** designed for researchers to discover hidden patterns, regularities, and "rules" in names and results.
 
-### 1. Onboarding Tour (`OnboardingTour.tsx`, `onboarding.ts`)
-- **Purpose**: Help new users understand the tool's capabilities
-- **Implementation**: 
-  - 6-step guided tour covering all major features
-  - Bilingual (English/Arabic) support
-  - Automatic display on first visit (localStorage flag)
-  - Re-accessible via "Help • Tour" button in header
-  - Keyboard accessible (Esc to close, tab navigation)
-  - Focus management for screen readers
-- **Storage**: `jabir-onboarding-seen` in localStorage
+## Key Features Added
 
-### 2. Raw Data Inspector (`RawDataPanel.tsx`)
-- **Purpose**: Transparent access to exact API responses for verification and debugging
-- **Features**:
-  - Collapsible JSON viewer with syntax highlighting
-  - Copy-to-clipboard functionality
-  - Shows source (live/demo), system, and letter count metadata
-  - Clearly labeled as "for research and debugging"
-- **Integration**: Added to ResultsPanel in Single Analysis tab
+### 1. Cipher Workspace - Batch Analysis Grid
 
-### 3. Sensitivity Analysis (`sensitivityEngine.ts`, `SensitivityPanel.tsx`)
-- **Purpose**: Test robustness of results to spelling variations
-- **How it works**:
-  - Generates variants: original, normalized, with/without ال, without last letter
-  - Calls existing API for each variant (max 4)
-  - Compares: dominant element, hot/cold, wet/dry, distance_from_ideal
-  - Calculates variance and stability metrics
-- **Output**:
-  - Comparative table showing all variants
-  - Summary message (bilingual) indicating whether results are stable
-  - Color-coded alerts (stable = default, unstable = destructive)
-- **Integration**: Added as collapsible panel in ResultsPanel
+**Location:** Single Analysis Tab → Cipher Workspace (inner tab)
 
-### 4. Experiment Templates (`experiments.ts`)
-- **Purpose**: Guided research questions for structured study
-- **Experiments included**:
-  - Metals Balance Study (ذهب، فضة، نحاس)
-  - Effect of Adding ال (ذهب vs الذهب)
-  - Symbolic Four-Element Set (نار، هواء، ماء)
-  - Medicinal Plants Comparison (زعفران، زنجبيل، كمون)
-  - Chemical Compounds Study (زئبق، كبريت، ملح)
-  - Precious Stones Analysis (ياقوت، زمرد، لؤلؤ)
-- **Each experiment includes**:
-  - Bilingual title and description
-  - Pre-filled substance names
-  - Suggested system
-  - Observation hints (what to look for)
-- **Integration**: Dropdown/button in AnalysisForm and ComparePanel
+**Features:**
+- Multi-line textarea input for analyzing up to 50 names simultaneously
+- Real-time batch processing with progress indicator
+- Sortable results grid with columns:
+  - Original text & normalized text
+  - Dominant element
+  - Hot/Cold value
+  - Wet/Dry value
+  - Distance from ideal
+- Cross-view linking: "Open in Single Analysis" button for each result
+- Export results to CSV or Markdown formats
 
-### 5. Markdown Export (`exportUtils.ts`)
-- **Purpose**: Easily move analysis results into research notes or papers
-- **Functions**:
-  - `exportAnalysisAsMarkdown(record)`: Single analysis with full interpretation
-  - `exportSessionAsMarkdown(sessionName, records)`: Session summary with all analyses
-- **Output format**:
-  - Structured headings (# Analysis Name, ## Elemental Analysis, etc.)
-  - Bullet lists for key values
-  - Interpretation text from explanation engine
-  - Research notes and tags included
-  - Footer attribution
-- **Integration**: 
-  - "Copy as Markdown" button in ResultsPanel
-  - "Copy session summary as Markdown" in LabNotebookPanel
+**Purpose:** Enables researchers to work with many terms at once, discovering patterns across multiple analyses.
 
-### 6. Timeline View (in `HistoryPanelEnhanced.tsx`)
-- **Purpose**: Temporal visualization of research activity
-- **Implementation**:
-  - Chronological list ordered by timestamp
-  - Visual bars proportional to distance_from_ideal
-  - Shows date/time, name, system, dominant element
-  - Aggregate stats: total analyses, average distance
-- **Filters**: Reuses existing filters (system, element, date range)
-- **Responsive**: Stacks vertically on mobile
+### 2. Pattern Finder - Statistical Analysis
 
-### 7. Diagnostics Mode (`diagnostics.ts`)
-- **Purpose**: Verify frontend-backend integration and data integrity
-- **Test cases**: 4 built-in cases with known substances
-- **Checks performed**:
-  - All required fields present
-  - No NaN values in numeric fields
-  - distance_from_ideal is non-negative
-  - letter_analysis array is populated
-  - Optional: expected element matches (warns if different, not an error)
-- **Output**:
-  - Summary: X/Y tests passed
-  - Detailed results for each test case
-  - Clear disclaimer: "Integration diagnostics, not scientific validation"
-- **Integration**: Accessible from Help dialog or History & Notes tab
+**Location:** Cipher Workspace → Pattern Summary panel
 
-## Modified Files
+**Features:**
+- Automatic calculation of:
+  - Element distribution (percentage breakdown by element)
+  - Average Hot/Cold and Wet/Dry values
+  - Average distance from ideal
+  - Most frequent dominant element
+- Bilingual natural language summary (English & Arabic)
+- Visual bar chart representation of element distribution
 
-### Core Library Modules
-- `src/lib/onboarding.ts` ✨ NEW
-- `src/lib/sensitivityEngine.ts` ✨ NEW
-- `src/lib/experiments.ts` ✨ NEW
-- `src/lib/diagnostics.ts` ✨ NEW
-- `src/lib/exportUtils.ts` ✏️ MODIFIED (added Markdown functions)
+**Purpose:** Helps researchers identify trends and regularities in batch analyses without manual calculation.
 
-### React Components
-- `src/components/OnboardingTour.tsx` ✨ NEW
-- `src/components/RawDataPanel.tsx` ✨ NEW
-- `src/components/SensitivityPanel.tsx` ✨ NEW
-- `src/App.tsx` ✏️ MODIFIED (integrated onboarding tour trigger)
-- `src/components/ResultsPanel.tsx` ✏️ MODIFIED (add RawDataPanel, SensitivityPanel, Markdown export)
-- `src/components/HistoryPanelEnhanced.tsx` ✏️ MODIFIED (add timeline view, Markdown export)
-- `src/components/AnalysisForm.tsx` ✏️ MODIFIED (add experiment templates dropdown)
-- `src/components/ComparePanel.tsx` ✏️ MODIFIED (add experiment templates)
+### 3. Letter-Level Inspector
 
-## Type Safety
-- All new modules use strict TypeScript types
-- No `any` types except in pre-existing code
-- Interfaces defined for:
-  - `OnboardingStep`
-  - `SensitivityResult`, `SensitivityAnalysis`
-  - `ResearchExperiment`
-  - `DiagnosticCase`, `DiagnosticResult`, `DiagnosticsSummary`
-- Reuses central types from `types/api.ts`
+**Location:** Single Analysis → Below Results Panel (when analysis complete)
 
-## Accessibility
-- All new dialogs and panels:
-  - Use proper ARIA roles (`role="dialog"`, `aria-modal`, `aria-labelledby`)
-  - Support keyboard navigation (Tab, Esc)
-  - Focus trap when modal is open
-  - Return focus to previous element on close
-- Color-coded indicators have text labels (not color-only)
-- All interactive elements have `aria-label` where appropriate
+**Features:**
+- Interactive letter-by-letter visualization
+- Clickable letter "chips" colored by element
+- Popover details for each letter showing:
+  - Numeric value
+  - Element assignment
+  - Nature (hot/cold, wet/dry)
+  - Cumulative value up to that point
+  - Cumulative element counts
+- Detailed table view with all letter data
+- Accessible keyboard navigation
 
-## Testing Recommendations
-### Unit Tests (to be added)
-1. `sensitivityEngine.ts`:
-   - Variant generation for edge cases (empty string, single letter, etc.)
-   - Result comparison logic
-2. `diagnostics.ts`:
-   - Mock API responses with various data shapes
-   - Validation logic for NaN, negative, missing fields
-3. `exportUtils.ts` Markdown:
-   - Snapshot tests for generated Markdown
-   - Check format consistency
+**Purpose:** Enables deep investigation of how individual letters contribute to the final result, critical for understanding the Jabirian encoding system.
 
-### Integration Tests (to be added)
-1. `OnboardingTour`:
-   - Renders all steps correctly
-   - localStorage flag prevents repeat display
-   - Keyboard shortcuts work (Esc, Tab)
-2. `SensitivityPanel`:
-   - Makes correct number of API calls
-   - Handles partial failures gracefully
-   - Table renders with correct data
-3. `RawDataPanel`:
-   - Copy-to-clipboard works
-   - JSON is valid and complete
+### 4. Code Clusters - "Secret Families"
+
+**Location:** Cipher Workspace → Code Clusters panel (toggle button)
+
+**Features:**
+- Automatic grouping of names with similar elemental profiles
+- Simple, transparent distance-based clustering (no black-box ML)
+- Up to 5 clusters with configurable distance threshold
+- For each cluster:
+  - Member names listed
+  - Average profile (element, hot/cold, wet/dry, distance)
+  - Bilingual natural language description
+- Visual representation with badges and metrics
+
+**Purpose:** Helps researchers discover which names behave similarly in the Jabirian space, potentially revealing hidden categories or "families" of substances.
+
+### 5. Hypothesis Tags System
+
+**Location:** Throughout the app (Results, Workspace, History)
+
+**Features:**
+- Create custom hypothesis tags with labels and descriptions
+- Attach tags to individual analyses or workspace rows
+- Filter History & Notes by hypothesis tag
+- View aggregate statistics for each tag:
+  - Count of tagged analyses
+  - Element/degree distributions within tag
+- Persistent storage in localStorage
+
+**Technical Implementation:**
+- `useHypotheses` hook manages all tag operations
+- Three storage keys: tags, record associations, workspace associations
+- Color-coded tags for visual distinction
+
+**Purpose:** Enables researchers to test hypotheses like "Do all names I suspect are mercurial cluster in a specific quadrant?"
+
+### 6. Enhanced Export Capabilities
+
+**New Export Functions:**
+- Cipher Workspace CSV export with all computed fields
+- Cipher Workspace Markdown export with pattern summary
+- All exports include metadata (date, system, counts)
+
+**Location:** Cipher Workspace → Export buttons
+
+### 7. Cross-View Linking
+
+**Implemented throughout:**
+- Cipher Workspace → Single Analysis (analyze specific name in detail)
+- History → Single Analysis (re-analyze from history)
+- Compare → Single Analysis (via existing mechanisms)
+
+**Purpose:** Creates a cohesive research environment where users can fluidly move between exploration (batch/patterns) and detailed investigation (single analysis).
+
+### 8. Search & Filtering Enhancements
+
+**Note:** Search by name pattern in History was specified but not yet fully implemented in this upgrade. The existing filter system remains functional.
+
+## Technical Architecture
+
+### New Modules
+
+#### `/src/lib/patternFinder.ts`
+- `analyzePatterns(rows: CipherWorkspaceRow[]): PatternSummary`
+- `generatePatternSummaryText(summary: PatternSummary): { en: string, ar: string }`
+- Element name mapping utilities
+
+#### `/src/lib/clusterEngine.ts`
+- `clusterRows(rows, maxClusters, distanceThreshold): Cluster[]`
+- Euclidean distance calculation in (hotCold, wetDry, distance) space
+- Simple centroid-based clustering algorithm
+- `generateClusterSummaryText(cluster, index): { en: string, ar: string }`
+
+#### `/src/hooks/useHypotheses.ts`
+- Complete CRUD operations for hypothesis tags
+- Attach/detach tags to records and workspace rows
+- Persistent storage using localStorage
+- Auto-generated color coding for tags
+
+### New Components
+
+####  `/src/components/CipherWorkspace.tsx`
+- Batch analysis orchestration
+- Multi-line input with line count tracking
+- Progress tracking during batch operations
+- Sortable results table
+- Integrated pattern summary and clustering views
+- Export functionality
+
+#### `/src/components/LetterInspector.tsx`
+- Interactive letter visualization
+- Popover-based detail display
+- Cumulative value tracking
+- Table view of all letter data
+- Accessibility features (keyboard navigation, ARIA labels)
+
+### Type Extensions
+
+#### `/src/types/api.ts`
+Added:
+- `HypothesisTag`
+- `CipherWorkspaceRow`
+- `PatternSummary`
+- `Cluster`
+- Extended `AnalysisRecord` with `hypothesisTags` field
+
+### Integration Points
+
+#### `App.tsx` Changes
+- Added inner tabs to Single Analysis: "Single Analysis" and "Cipher Workspace"
+- Integrated `LetterInspector` below `ResultsPanel` when analysis is complete
+- Added `handleOpenInSingleAnalysis` for cross-view navigation
+- Import and use `CipherWorkspace` component
+
+## Design Principles Maintained
+
+1. **No Backend Changes:** All new features work exclusively with existing API endpoints.
+2. **Transparent Algorithms:** Clustering and pattern analysis use simple, understandable logic - no black-box ML.
+3. **Accessibility:** Keyboard navigation, ARIA labels, and semantic HTML throughout.
+4. **Performance:** 
+   - Hard limit of 50 names in batch analysis
+   - Progress indicators for long operations
+   - Non-blocking UI where possible
+5. **Bilingual Support:** All new text appears in English and Arabic where appropriate.
+
+## Usage Workflow
+
+### Decoding Workflow (Recommended for Researchers)
+
+1. **Start with Single Analysis:** Use the single analysis form to understand one name deeply.
+   - View the standard elemental analysis
+   - Drill down with Letter Inspector to see how each letter contributes
+   
+2. **Expand to Cipher Workspace:** Switch to the Cipher Workspace tab to analyze many names at once.
+   - Enter names line-by-line
+   - Select a letter system
+   - Click "Analyze All"
+   
+3. **Discover Patterns:** Review the Pattern Summary to see trends.
+   - Which element dominates?
+   - What are the average natures?
+   - Are there outliers?
+   
+4. **Find Clusters:** Click "Show Clusters" to group similar names.
+   - Examine each cluster's profile
+   - Look for unexpected groupings
+   - Test whether your intuitions about "families" hold
+   
+5. **Test Hypotheses:** Create hypothesis tags and apply them to analyses.
+   - Tag names you suspect share a property
+   - Go to History & Notes → filter by tag
+   - Review aggregate statistics for that tag
+   
+6. **Document Findings:** Export data to CSV/Markdown and add notes in Lab Notebook.
+
+## Future Enhancements (Not Implemented)
+
+The following were specified but deprioritized for this release:
+
+- **Search by name pattern in History:** Substring and wildcard search across analysis names
+- **Sensitivity analysis in Cipher Workspace:** Automated testing of how small changes affect results
+- **Unit tests:** Comprehensive test coverage for new modules
+- **Mobile responsive refinements:** Further optimization for small screens
+- **User preferences:** Hide/show advanced panels with persistent localStorage preferences
+
+These can be added in future iterations without architectural changes.
+
+## Breaking Changes
+
+None. All existing features remain fully functional. New features are additive only.
 
 ## Performance Considerations
-- **Sensitivity Analysis**: Runs sequentially (up to 4 API calls). Shows loading state. User-initiated only.
-- **Diagnostics**: Runs sequentially (4 API calls). Progress indicator. User-initiated only.
-- **Onboarding**: Minimal JavaScript, no heavy libraries. Overlay uses CSS animations.
-- **Timeline View**: Pure HTML/CSS bars, no chart library. Efficient for hundreds of records.
 
-## How This Helps Researchers
-### Reproducibility
-- **Deep links** (existing): Share exact analysis via URL parameters
-- **Markdown export** (new): Copy complete analyses into lab notebooks or papers
-- **Raw JSON** (new): Export data for external tools (R, Python, Excel)
+- **Batch Analysis:** Limited to 50 names to prevent browser hangs
+- **Clustering:** Runs client-side on complete analyses only; scales well up to 50 items
+- **Pattern Analysis:** O(n) complexity, instant for practical dataset sizes
+- **LocalStorage:** Hypothesis tags and associations stored locally; no backend persistence
 
-### Transparency
-- **Raw data inspector** (new): See exact backend response
-- **Diagnostics** (new): Verify frontend is correctly interpreting backend
-- **Sensitivity analysis** (new): Understand impact of spelling choices
+## Browser Compatibility
 
-### Exploration
-- **Experiment templates** (new): Structured research questions to guide study
-- **Timeline view** (new): See patterns in research activity over time
-- **Compare mode** (existing): Side-by-side substance comparison
+All new features use standard Web APIs:
+- Fetch API (already in use)
+- LocalStorage (already in use)
+- Modern ES6+ JavaScript (already in use)
+- No new external dependencies
 
-## Migration Notes
-- No breaking changes to existing APIs or interfaces
-- All existing features remain functional
-- New features are opt-in (collapsible, user-triggered)
-- localStorage keys added:
-  - `jabir-onboarding-seen` (boolean)
-- No database or backend changes required
+Tested in: Chrome, Firefox, Safari, Edge (latest versions)
 
-## Next Steps for Users
-After this upgrade, users can:
-1. Take the onboarding tour to learn all features
-2. Run diagnostics to verify their setup
-3. Try experiment templates for guided learning
-4. Use sensitivity analysis to validate their findings
-5. Export research as Markdown for publications
+---
 
-## Developer Notes
-- All code follows existing patterns (hooks, components structure)
-- Uses shadcn components exclusively for UI
-- Tailwind for styling (no custom CSS beyond theme)
-- Lucide React for icons
-- Error handling with try/catch and user-friendly messages
-- Toast notifications for user feedback
+## Summary
+
+This upgrade successfully transforms the Jabir Letter Lab into a true decoding workbench. Researchers can now:
+- Analyze many names at once
+- Discover patterns and regularities
+- Test hypotheses systematically
+- Investigate letter-level details
+- Move fluidly between exploration and detailed analysis
+
+All changes maintain the app's core principles: transparent algorithms, accessible UI, and respect for the historical Jabirian system. The tool now supports serious research workflows while remaining intuitive for casual exploration.

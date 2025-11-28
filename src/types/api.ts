@@ -63,6 +63,13 @@ export interface LetterSystemsWithSource {
   source: 'live' | 'demo';
 }
 
+export interface HypothesisTag {
+  id: string;
+  label: string;
+  description?: string;
+  color?: string;
+}
+
 export interface AnalysisRecord {
   id: string;
   timestamp: string;
@@ -73,4 +80,42 @@ export interface AnalysisRecord {
   notes?: string;
   tags?: string[];
   summary?: string;
+  hypothesisTags?: string[];
+}
+
+export interface CipherWorkspaceRow {
+  id: string;
+  originalText: string;
+  normalizedText: string;
+  result?: LetterBalanceResponse;
+  status: 'pending' | 'analyzing' | 'complete' | 'error';
+  error?: string;
+  hypothesisTags?: string[];
+}
+
+export interface PatternSummary {
+  totalCount: number;
+  elementCounts: Record<string, number>;
+  mostFrequentElement: string;
+  hotColdDistribution: Record<number, number>;
+  wetDryDistribution: Record<number, number>;
+  averageDistance: number;
+  averageHotCold: number;
+  averageWetDry: number;
+}
+
+export interface Cluster {
+  id: string;
+  centroid: {
+    hotCold: number;
+    wetDry: number;
+    distance: number;
+  };
+  members: CipherWorkspaceRow[];
+  averageProfile: {
+    dominantElement: string;
+    hotCold: number;
+    wetDry: number;
+    distance: number;
+  };
 }

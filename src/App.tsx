@@ -8,6 +8,8 @@ import { HistoryPanelEnhanced } from '@/components/HistoryPanelEnhanced';
 import { Toast } from '@/components/Toast';
 import { GlossaryDrawer } from '@/components/GlossaryDrawer';
 import { OnboardingTour } from '@/components/OnboardingTour';
+import { CipherWorkspace } from '@/components/CipherWorkspace';
+import { LetterInspector } from '@/components/LetterInspector';
 import { useLetterSystems } from '@/hooks/useLetterSystems';
 import { useAnalysisHistory } from '@/hooks/useAnalysisHistory';
 import { useToast } from '@/hooks/useToast';
@@ -18,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   AlertCircle, 
   FlaskConical, 
@@ -30,13 +33,16 @@ import {
   Keyboard,
   Sun,
   Moon,
-  Compass
+  Compass,
+  Grid3x3
 } from 'lucide-react';
 import { parseAnalysisParams, setAnalysisParams, validateAnalysisParams } from '@/lib/urlParams';
 import { hasSeenOnboarding } from '@/lib/onboarding';
 import type { LetterBalanceResponse } from '@/types/api';
+import { analyzeSubstance } from '@/api/jabirClient';
 
 type TabId = 'single' | 'compare' | 'history';
+type SingleAnalysisView = 'single-form' | 'cipher-workspace';
 
 function AppContent() {
   const { systems, isLoading, isDemo, error, reload } = useLetterSystems();
@@ -44,11 +50,26 @@ function AppContent() {
   const { toasts, showToast, removeToast } = useToast();
   const { isDark, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabId>('single');
+  const [singleAnalysisView, setSingleAnalysisView] = useState<SingleAnalysisView>('single-form');
   const [analysisResult, setAnalysisResult] = useState<LetterBalanceResponse | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [initialParamsProcessed, setInitialParamsProcessed] = useState(false);
   const submitFormRef = useRef<(() => void) | null>(null);
+
+  const handleOpenInSingleAnalysis = async (name: string, systemId: string) => {
+    setActiveTab('single');
+    setSingleAnalysisView('single-form');
+    
+    setTimeout(async () => {
+      try {
+        const result = await analyzeSubstance(name, systemId);
+        handleResultsReceived(result);
+      } catch (err) {
+        showToast('Failed to analyze substance', 'error');
+      }
+    }, 100);
+  };
 
   useEffect(() => {
     if (!hasSeenOnboarding()) {
@@ -352,35 +373,66 @@ function AppContent() {
 
               <div role="tabpanel" id="single-panel" hidden={activeTab !== 'single'}>
                 {activeTab === 'single' && (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="order-1">
-                      <AnalysisForm
-                        letterSystems={systems}
-                        onResultsReceived={handleResultsReceived}
-                      />
-                    </div>
+                  <Tabs value={singleAnalysisView} onValueChange={(v) => setSingleAnalysisView(v as SingleAnalysisView)}>
+                    <TabsList className="grid w-full max-w-md grid-cols-2 mb-4">
+                      <TabsTrigger value="single-form">
+                        <Beaker className="h-4 w-4 mr-2" />
+                        Single Analysis
+                      </TabsTrigger>
+                      <TabsTrigger value="cipher-workspace">
+                        <Grid3x3 className="h-4 w-4 mr-2" />
+                        Cipher Workspace
+                      </TabsTrigger>
+                    </TabsList>
 
-                    <div className="order-2">
-                      {analysisResult ? (
-                        <ResultsPanel result={analysisResult} />
-                      ) : (
-                        <div className="flex items-center justify-center h-full min-h-[400px] border-2 border-dashed border-muted rounded-lg">
-                          <div className="text-center space-y-3 p-8">
-                            <FlaskConical className="h-12 w-12 text-muted-foreground mx-auto" />
-                            <p className="text-lg font-medium text-muted-foreground" lang="en">
-                              No analysis yet
-                            </p>
-                            <p className="text-sm text-muted-foreground font-arabic" dir="rtl" lang="ar">
-                              لم تقم بأي تحليل بعد
-                            </p>
-                            <p className="text-xs text-muted-foreground max-w-xs mx-auto" lang="en">
-                              Enter a substance name and select a system to begin your analysis
-                            </p>
-                          </div>
+                    <TabsContent value="single-form">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="order-1">
+                          <AnalysisForm
+                            letterSystems={systems}
+                            onResultsReceived={handleResultsReceived}
+                          />
                         </div>
-                      )}
-                    </div>
-                  </div>
+
+                        <div className="order-2">
+                          {analysisResult ? (
+                            <div className="space-y-4">
+                              <ResultsPanel result={analysisResult} />
+                              {analysisResult.letter_analysis && analysisResult.letter_analysis.length > 0 && (
+                                <LetterInspector
+                                  name={analysisResult.substance_name}
+                                  letterAnalysis={analysisResult.letter_analysis}
+                                  systemId={analysisResult.system}
+                                />
+                              )}
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-center h-full min-h-[400px] border-2 border-dashed border-muted rounded-lg">
+                              <div className="text-center space-y-3 p-8">
+                                <FlaskConical className="h-12 w-12 text-muted-foreground mx-auto" />
+                                <p className="text-lg font-medium text-muted-foreground" lang="en">
+                                  No analysis yet
+                                </p>
+                                <p className="text-sm text-muted-foreground font-arabic" dir="rtl" lang="ar">
+                                  لم تقم بأي تحليل بعد
+                                </p>
+                                <p className="text-xs text-muted-foreground max-w-xs mx-auto" lang="en">
+                                  Enter a substance name and select a system to begin your analysis
+                                </p>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </TabsContent>
+
+                    <TabsContent value="cipher-workspace">
+                      <CipherWorkspace
+                        letterSystems={systems}
+                        onOpenInSingleAnalysis={handleOpenInSingleAnalysis}
+                      />
+                    </TabsContent>
+                  </Tabs>
                 )}
               </div>
 
