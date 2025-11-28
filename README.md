@@ -226,3 +226,88 @@ This is a Spark application. Key principles:
 ## License
 
 The Spark Template files and resources from GitHub are licensed under the terms of the MIT license, Copyright GitHub, Inc.
+
+---
+
+## Version 3.0 – Research Console Features
+
+### New Workflows
+
+The v3.0 upgrade transforms this into a comprehensive research console with three distinct workflows:
+
+#### 1. Single Analysis (Enhanced Original)
+- Original functionality preserved
+- Now integrates with automatic history tracking
+- Toast notifications for completed analyses
+- Results automatically saved to history
+
+#### 2. Compare Mode
+- Analyze 2-3 substances simultaneously
+- Side-by-side comparison table
+- Visual scatter plot on Hot/Cold vs Moist/Dry axes
+- Independent system selection per substance
+- Quick-fill example buttons
+
+#### 3. History & Notes
+- All analyses automatically tracked
+- Persistent storage in localStorage (max 50 records)
+- Add multi-line research notes
+- Tag analyses with keywords
+- Export as JSON or CSV
+- Copy to clipboard with one click
+
+### Export Capabilities
+
+From the History tab, export your research data:
+- **JSON Format**: Complete data structure with all fields
+- **CSV Format**: Spreadsheet-compatible table
+
+Perfect for:
+- External statistical analysis
+- Research documentation
+- Data archiving
+- Spreadsheet manipulation
+
+### Research Notes System
+
+Enhance your analysis workflow:
+- Add contextual notes to any analysis
+- Tag with keywords for organization
+- Auto-save on blur
+- Full persistence across sessions
+- Edit anytime from history
+
+### Usage Examples
+
+**Compare Workflow:**
+1. Switch to Compare tab
+2. Enter 2-3 substance names (e.g., ذهب, زئبق, كبريت)
+3. Click "Analyze All"
+4. Study comparison table and scatter plot
+
+**History & Export:**
+1. Go to History & Notes tab
+2. Click any record to view details and add notes
+3. Click Export → Copy as CSV
+4. Paste into Excel/Google Sheets for further analysis
+
+### Technical Details
+
+**New Components:**
+- `ComparePanel.tsx`: Comparison interface
+- `HistoryPanel.tsx`: History list and notes editor
+- `Toast.tsx`: Notification system
+
+**New Hooks:**
+- `useAnalysisHistory`: History management with localStorage
+- `useToast`: Toast notification state
+
+**New Utilities:**
+- `lib/exportUtils.ts`: JSON/CSV generation and clipboard operations
+
+**Storage:**
+- History stored in localStorage as `jabir-analysis-history`
+- Maximum 50 records (auto-trimmed on add)
+- Survives browser restarts
+
+See CHANGELOG.md for complete v3.0 feature list.

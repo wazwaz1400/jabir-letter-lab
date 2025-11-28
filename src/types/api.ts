@@ -62,3 +62,14 @@ export interface LetterSystemsWithSource {
   systems: LetterSystem[];
   source: 'live' | 'demo';
 }
+
+export interface AnalysisRecord {
+  id: string;
+  timestamp: string;
+  name: string;
+  systemId: string;
+  result: LetterBalanceResponse;
+  source: 'live' | 'demo';
+  notes?: string;
+  tags?: string[];
+}
