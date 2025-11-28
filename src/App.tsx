@@ -7,6 +7,7 @@ import { ComparePanel } from '@/components/ComparePanel';
 import { HistoryPanelEnhanced } from '@/components/HistoryPanelEnhanced';
 import { Toast } from '@/components/Toast';
 import { GlossaryDrawer } from '@/components/GlossaryDrawer';
+import { OnboardingTour } from '@/components/OnboardingTour';
 import { useLetterSystems } from '@/hooks/useLetterSystems';
 import { useAnalysisHistory } from '@/hooks/useAnalysisHistory';
 import { useToast } from '@/hooks/useToast';
@@ -28,9 +29,11 @@ import {
   BookOpen,
   Keyboard,
   Sun,
-  Moon
+  Moon,
+  Compass
 } from 'lucide-react';
 import { parseAnalysisParams, setAnalysisParams, validateAnalysisParams } from '@/lib/urlParams';
+import { hasSeenOnboarding } from '@/lib/onboarding';
 import type { LetterBalanceResponse } from '@/types/api';
 
 type TabId = 'single' | 'compare' | 'history';
@@ -43,8 +46,15 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState<TabId>('single');
   const [analysisResult, setAnalysisResult] = useState<LetterBalanceResponse | null>(null);
   const [glossaryOpen, setGlossaryOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [initialParamsProcessed, setInitialParamsProcessed] = useState(false);
   const submitFormRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (!hasSeenOnboarding()) {
+      setTimeout(() => setOnboardingOpen(true), 1000);
+    }
+  }, []);
   
   useEffect(() => {
     if (!systems.length || initialParamsProcessed) return;
@@ -129,6 +139,23 @@ function AppContent() {
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>{isDark ? 'Light mode' : 'Dark mode'}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => setOnboardingOpen(true)}
+                      aria-label="Take Tour"
+                    >
+                      <Compass className="h-5 w-5" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Take Tour</p>
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -387,6 +414,7 @@ function AppContent() {
       </div>
       
       <GlossaryDrawer open={glossaryOpen} onOpenChange={setGlossaryOpen} />
+      <OnboardingTour isOpen={onboardingOpen} onClose={() => setOnboardingOpen(false)} />
     </div>
   );
 }
