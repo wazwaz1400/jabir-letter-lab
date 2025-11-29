@@ -6,9 +6,12 @@ import { KnowledgeMapBrowser } from './KnowledgeMapBrowser';
 import { LearningProgressDashboard } from './LearningProgressDashboard';
 import { HypothesisLabPanel } from './HypothesisLabPanel';
 import { ReportGeneratorPanel } from './ReportGeneratorPanel';
+import { TransformationPlaygroundPanel } from './TransformationPlaygroundPanel';
+import { ReliabilityLabPanel } from './ReliabilityLabPanel';
+import { ScenarioSimulatorPanel } from './ScenarioSimulatorPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Network, Trophy, AlertCircle, FlaskConical, FileText } from 'lucide-react';
+import { Search, Network, Trophy, AlertCircle, FlaskConical, FileText, Sparkles, ShieldCheck, Target } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { useHypotheses } from '@/hooks/useHypotheses';
@@ -46,26 +49,38 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
       </div>
 
       <Tabs defaultValue="questions" className="w-full">
-        <TabsList className="grid w-full grid-cols-5 mb-4">
+        <TabsList className="grid w-full grid-cols-4 md:grid-cols-8 mb-4">
           <TabsTrigger value="questions" className="flex items-center gap-2">
             <Search className="h-4 w-4" />
-            Research
+            <span className="hidden md:inline">Research</span>
           </TabsTrigger>
           <TabsTrigger value="hypotheses" className="flex items-center gap-2">
             <FlaskConical className="h-4 w-4" />
-            Hypotheses
+            <span className="hidden md:inline">Hypotheses</span>
           </TabsTrigger>
           <TabsTrigger value="reports" className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
-            Reports
+            <span className="hidden md:inline">Reports</span>
           </TabsTrigger>
           <TabsTrigger value="knowledge" className="flex items-center gap-2">
             <Network className="h-4 w-4" />
-            Knowledge
+            <span className="hidden md:inline">Knowledge</span>
           </TabsTrigger>
           <TabsTrigger value="learning" className="flex items-center gap-2">
             <Trophy className="h-4 w-4" />
-            Progress
+            <span className="hidden md:inline">Progress</span>
+          </TabsTrigger>
+          <TabsTrigger value="transformation" className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4" />
+            <span className="hidden md:inline">Transform</span>
+          </TabsTrigger>
+          <TabsTrigger value="reliability" className="flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4" />
+            <span className="hidden md:inline">Reliability</span>
+          </TabsTrigger>
+          <TabsTrigger value="scenario" className="flex items-center gap-2">
+            <Target className="h-4 w-4" />
+            <span className="hidden md:inline">Scenario</span>
           </TabsTrigger>
         </TabsList>
 
@@ -144,6 +159,18 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
 
         <TabsContent value="learning">
           <LearningProgressDashboard records={records} letterSystems={letterSystems} />
+        </TabsContent>
+
+        <TabsContent value="transformation">
+          <TransformationPlaygroundPanel letterSystems={letterSystems} />
+        </TabsContent>
+
+        <TabsContent value="reliability">
+          <ReliabilityLabPanel letterSystems={letterSystems} />
+        </TabsContent>
+
+        <TabsContent value="scenario">
+          <ScenarioSimulatorPanel letterSystems={letterSystems} />
         </TabsContent>
       </Tabs>
     </div>
