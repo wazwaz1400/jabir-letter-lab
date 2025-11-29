@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import type { AnalysisRecord, LetterSystem, ResearchQuestion } from '@/types/api';
+import type { Hypothesis, HypothesisEvaluation } from '@/types/hypothesis';
 import { ResearchQuestionsPanel } from './ResearchQuestionsPanel';
 import { KnowledgeMapBrowser } from './KnowledgeMapBrowser';
 import { LearningProgressDashboard } from './LearningProgressDashboard';
+import { HypothesisLabPanel } from './HypothesisLabPanel';
+import { ReportGeneratorPanel } from './ReportGeneratorPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Network, Trophy, AlertCircle } from 'lucide-react';
+import { Search, Network, Trophy, AlertCircle, FlaskConical, FileText } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
+import { useHypotheses } from '@/hooks/useHypotheses';
+import { evaluateHypothesis } from '@/lib/hypothesisEngine';
 
 interface ResearchWorkstationTabProps {
   records: AnalysisRecord[];
@@ -17,10 +22,18 @@ interface ResearchWorkstationTabProps {
 export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorkstationTabProps) {
   const [queryResults, setQueryResults] = useState<AnalysisRecord[] | null>(null);
   const [activeQuestion, setActiveQuestion] = useState<ResearchQuestion | null>(null);
+  const { hypotheses } = useHypotheses();
 
   const handleQueryResults = (results: AnalysisRecord[], question: ResearchQuestion) => {
     setQueryResults(results);
     setActiveQuestion(question);
+  };
+
+  const getHypothesesWithEvaluations = (): Array<{hypothesis: Hypothesis; evaluation?: HypothesisEvaluation}> => {
+    return hypotheses.map(hypothesis => {
+      const evaluation = records.length > 0 ? evaluateHypothesis(hypothesis, records) : undefined;
+      return { hypothesis, evaluation };
+    });
   };
 
   return (
@@ -28,23 +41,31 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
       <div>
         <h2 className="text-2xl font-bold">Research Workstation</h2>
         <p className="text-muted-foreground mt-1">
-          Advanced tools for formulating research questions, mapping knowledge, and tracking learning progress
+          Advanced tools for formulating research questions, testing hypotheses, generating reports, mapping knowledge, and tracking learning progress
         </p>
       </div>
 
       <Tabs defaultValue="questions" className="w-full">
-        <TabsList className="grid w-full grid-cols-3 mb-4">
+        <TabsList className="grid w-full grid-cols-5 mb-4">
           <TabsTrigger value="questions" className="flex items-center gap-2">
             <Search className="h-4 w-4" />
-            Research Questions
+            Research
+          </TabsTrigger>
+          <TabsTrigger value="hypotheses" className="flex items-center gap-2">
+            <FlaskConical className="h-4 w-4" />
+            Hypotheses
+          </TabsTrigger>
+          <TabsTrigger value="reports" className="flex items-center gap-2">
+            <FileText className="h-4 w-4" />
+            Reports
           </TabsTrigger>
           <TabsTrigger value="knowledge" className="flex items-center gap-2">
             <Network className="h-4 w-4" />
-            Knowledge Map
+            Knowledge
           </TabsTrigger>
           <TabsTrigger value="learning" className="flex items-center gap-2">
             <Trophy className="h-4 w-4" />
-            Learning Progress
+            Progress
           </TabsTrigger>
         </TabsList>
 
@@ -103,6 +124,18 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
               </CardContent>
             </Card>
           )}
+        </TabsContent>
+
+        <TabsContent value="hypotheses">
+          <HypothesisLabPanel records={records} />
+        </TabsContent>
+
+        <TabsContent value="reports">
+          <ReportGeneratorPanel 
+            records={records}
+            letterSystems={letterSystems}
+            hypotheses={getHypothesesWithEvaluations()}
+          />
         </TabsContent>
 
         <TabsContent value="knowledge">
