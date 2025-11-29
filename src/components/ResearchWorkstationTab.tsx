@@ -9,9 +9,12 @@ import { ReportGeneratorPanel } from './ReportGeneratorPanel';
 import { TransformationPlaygroundPanel } from './TransformationPlaygroundPanel';
 import { ReliabilityLabPanel } from './ReliabilityLabPanel';
 import { ScenarioSimulatorPanel } from './ScenarioSimulatorPanel';
+import { CorpusExplorerPanel } from './CorpusExplorerPanel';
+import { LearningDashboardPanel } from './LearningDashboardPanel';
+import { DatasetDiagnosticsPanel } from './DatasetDiagnosticsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, Network, Trophy, AlertCircle, FlaskConical, FileText, Sparkles, ShieldCheck, Target } from 'lucide-react';
+import { Search, Network, Trophy, AlertCircle, FlaskConical, FileText, Sparkles, ShieldCheck, Target, Database, GraduationCap, Activity } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { useHypotheses } from '@/hooks/useHypotheses';
@@ -49,7 +52,7 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
       </div>
 
       <Tabs defaultValue="questions" className="w-full">
-        <TabsList className="grid w-full grid-cols-4 md:grid-cols-8 mb-4">
+        <TabsList className="grid w-full grid-cols-6 lg:grid-cols-11 mb-4">
           <TabsTrigger value="questions" className="flex items-center gap-2">
             <Search className="h-4 w-4" />
             <span className="hidden md:inline">Research</span>
@@ -57,6 +60,18 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
           <TabsTrigger value="hypotheses" className="flex items-center gap-2">
             <FlaskConical className="h-4 w-4" />
             <span className="hidden md:inline">Hypotheses</span>
+          </TabsTrigger>
+          <TabsTrigger value="corpus" className="flex items-center gap-2">
+            <Database className="h-4 w-4" />
+            <span className="hidden md:inline">Corpus</span>
+          </TabsTrigger>
+          <TabsTrigger value="diagnostics" className="flex items-center gap-2">
+            <Activity className="h-4 w-4" />
+            <span className="hidden md:inline">Diagnostics</span>
+          </TabsTrigger>
+          <TabsTrigger value="lessons" className="flex items-center gap-2">
+            <GraduationCap className="h-4 w-4" />
+            <span className="hidden md:inline">Lessons</span>
           </TabsTrigger>
           <TabsTrigger value="reports" className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
@@ -143,6 +158,18 @@ export function ResearchWorkstationTab({ records, letterSystems }: ResearchWorks
 
         <TabsContent value="hypotheses">
           <HypothesisLabPanel records={records} />
+        </TabsContent>
+
+        <TabsContent value="corpus">
+          <CorpusExplorerPanel letterSystems={letterSystems} />
+        </TabsContent>
+
+        <TabsContent value="diagnostics">
+          <DatasetDiagnosticsPanel letterSystems={letterSystems} />
+        </TabsContent>
+
+        <TabsContent value="lessons">
+          <LearningDashboardPanel />
         </TabsContent>
 
         <TabsContent value="reports">
